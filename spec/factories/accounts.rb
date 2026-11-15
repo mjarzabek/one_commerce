@@ -8,15 +8,18 @@ FactoryBot.define do
     sequence(:email_address) { |n| "user#{n}@example.com" }
     password { "password123" }
 
-    # Użytkownik z kontem (rola: właściciel) i opcjonalnymi modułami.
+    # Użytkownik z kontem (domyślnie rola: właściciel), opcjonalnymi modułami i uprawnieniami (dla roli member).
     transient do
       account { nil }
       modules { [] }
+      role { :owner }
+      allowed_sections { nil }
+      allowed_status_ids { nil }
     end
 
     after(:create) do |user, ctx|
       account = ctx.account || create(:account)
-      account.memberships.create!(user:, role: :owner)
+      account.memberships.create!(user:, role: ctx.role, allowed_sections: ctx.allowed_sections, allowed_status_ids: ctx.allowed_status_ids)
       ctx.modules.each { |mod| Licensing.grant!(account, mod) }
     end
   end

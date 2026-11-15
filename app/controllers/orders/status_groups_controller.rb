@@ -1,6 +1,7 @@
 module Orders
   # Ustawienia zamówień › Statusy: grupy statusów (jeden poziom). Usunięcie grupy zostawia jej statusy bez grupy.
   class StatusGroupsController < BaseController
+    requires_section :orders_settings
     before_action :set_group, only: %i[update destroy]
 
     def create

@@ -6,6 +6,7 @@ import {
     MoonIcon,
     SearchIcon,
     SunIcon,
+    UsersIcon,
 } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -33,7 +34,7 @@ const THEMES: { value: Theme; label: string; icon: typeof SunIcon }[] = [
 
 // Górny pasek: marka, wyszukiwarka (na razie atrapa), powiadomienia i menu użytkownika.
 export function TopBar() {
-    const { app, account, auth, modules } = usePage().props;
+    const { app, account, auth, modules, permissions } = usePage().props;
     const collapsed = useSidebar().state === "collapsed";
     const { theme, setTheme } = useTheme();
 
@@ -132,6 +133,14 @@ export function TopBar() {
                                             </Badge>
                                         )}
                                     </DropdownMenuLabel>
+                                    {permissions?.owner && (
+                                        <DropdownMenuItem
+                                            render={<Link href="/settings/users" />}
+                                        >
+                                            <UsersIcon />
+                                            Użytkownicy
+                                        </DropdownMenuItem>
+                                    )}
                                 </DropdownMenuGroup>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuGroup>

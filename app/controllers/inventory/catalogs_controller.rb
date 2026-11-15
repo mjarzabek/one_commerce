@@ -1,6 +1,8 @@
 module Inventory
   # Ustawienia → „Katalogi”: osobne zbiory produktów; każdy katalog korzysta z wybranych magazynów i grup cenowych.
   class CatalogsController < BaseController
+    requires_section :inventory_settings
+
     def index
       products = Product.main.where(account: Current.account).group(:catalog_id).count
       all_catalogs = catalogs.includes(:catalog_warehouses, :catalog_price_groups).to_a

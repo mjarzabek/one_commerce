@@ -1,6 +1,8 @@
 module Inventory
   # Ustawienia → „Ceny”: grupy cenowe (rynki, marketplace'y, waluty). Grupa domyślna obsługuje Live i zamówienia ręczne.
   class PriceGroupsController < BaseController
+    requires_section :inventory_settings
+
     def index
       priced = Price.where(account: Current.account).group(:price_group_id).count
       sellable = Product.sellable.where(account: Current.account).count

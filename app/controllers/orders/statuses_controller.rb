@@ -1,11 +1,12 @@
 module Orders
   # Ustawienia zamówień › Statusy: własne statusy konta w grupach, kolejność, kolor i status domyślny.
   class StatusesController < BaseController
+    requires_section :orders_settings
     before_action :set_status, only: %i[update destroy default]
 
     def index
       counts = Order.where(account: Current.account).group(:status_id).count
-      render inertia: "core/orders/settings/statuses", props: { tree: status_tree(counts:), colors: Status::COLORS }
+      render inertia: "core/orders/settings/statuses", props: { tree: status_tree(counts:, all: true), colors: Status::COLORS }
     end
 
     def create

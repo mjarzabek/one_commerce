@@ -1,6 +1,8 @@
 module Inventory
   # Ustawienia → „Kategorie”: drzewo kategorii produktów - ogólnych i katalogów, ręcznych i importowanych z marketplace'ów.
   class CategoriesController < BaseController
+    requires_section :inventory_settings
+
     SOURCE_LABELS = { Category::MANUAL => "Ręczna", "allegro" => "Allegro" }.freeze
 
     def index

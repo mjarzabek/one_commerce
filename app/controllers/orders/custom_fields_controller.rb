@@ -1,6 +1,7 @@
 module Orders
   # Ustawienia zamówień › Pola dodatkowe: własne pola zamówienia (tekst, liczba, lista, data, tak/nie).
   class CustomFieldsController < BaseController
+    requires_section :orders_settings
     before_action :set_field, only: %i[update destroy]
 
     def index

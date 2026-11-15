@@ -2,6 +2,7 @@ module Inventory
   # Karta wariantu - pełnoprawnego produktu z tymi samymi polami co produkt (dane, zdjęcia, opisy, parametry, wymiary,
   # VAT, ceny, stan) oraz historią i rezerwacjami. Puste pola dziedziczą wartości produktu głównego.
   class VariantsController < BaseController
+    requires_section :inventory
     before_action :set_parent, only: %i[new create]
     before_action :set_variant, only: %i[edit update destroy]
 

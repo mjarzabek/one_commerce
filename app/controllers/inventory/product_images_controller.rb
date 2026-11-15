@@ -2,6 +2,8 @@ module Inventory
   # Zdjęcia na karcie produktu albo wariantu: dodawanie (kilka naraz), zmiana kolejności (pierwsze = główne) i usuwanie.
   # Zapisują się od razu, bez paska zapisu formularza. Wariant pokazuje swoje zdjęcia, a po nich zdjęcia produktu głównego.
   class ProductImagesController < BaseController
+    requires_section :inventory
+
     # POST /inventory/products/:product_id/images  images[]=<plik>…
     def create
       product = Product.where(account: Current.account).find(params[:product_id])

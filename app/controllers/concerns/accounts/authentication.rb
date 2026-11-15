@@ -25,7 +25,10 @@ module Accounts
 
       def resume_session
         Current.session ||= find_session_by_cookie
-        Current.account ||= Accounts.default_account_for(Current.user) if Current.session
+        if Current.session
+          Current.account ||= Accounts.default_account_for(Current.user)
+          Current.membership ||= Current.user.memberships.find_by(account: Current.account)
+        end
         Current.session
       end
 
@@ -50,6 +53,7 @@ module Accounts
         user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip).tap do |session|
           Current.session = session
           Current.account = Accounts.default_account_for(user)
+          Current.membership = user.memberships.find_by(account: Current.account)
           cookies.signed.permanent[:session_id] = { value: session.id, httponly: true, same_site: :lax }
         end
       end

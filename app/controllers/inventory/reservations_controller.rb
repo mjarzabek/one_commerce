@@ -2,6 +2,7 @@ module Inventory
   # Ręczne zamykanie aktywnych rezerwacji z karty produktu: zwolnienie albo realizacja (wydanie z magazynu).
   # Zamówienia są na to odporne - przy wysyłce zdejmują tylko to, czego jeszcze nie zdjęto.
   class ReservationsController < BaseController
+    requires_section :inventory
     before_action :set_reservation
 
     def release

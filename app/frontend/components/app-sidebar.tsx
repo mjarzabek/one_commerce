@@ -19,7 +19,7 @@ import {
   SidebarMenuSubItem,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { CORE_NAV, MODULE_ORDER, MODULES, type NavLink } from "@/lib/modules"
+import { allowedNav, CORE_NAV, MODULE_ORDER, MODULES, type NavLink } from "@/lib/modules"
 import { cn } from "@/lib/utils"
 
 // Pozycja w stylu Shopify: niska, aktywna na białym tle z cieniem.
@@ -130,9 +130,12 @@ function CollapseToggle() {
 }
 
 export function AppSidebar() {
-  const { modules } = usePage().props
+  const { modules, permissions } = usePage().props
   const { url } = usePage()
   const enabled = modules?.enabled ?? []
+  const sections = permissions?.sections ?? []
+  const coreNav = CORE_NAV.flatMap((item) => allowedNav(item, sections) ?? [])
+  const moduleKeys = MODULE_ORDER.filter((key) => sections.includes(key))
 
   return (
     <Sidebar
@@ -153,20 +156,22 @@ export function AppSidebar() {
                 <span>Strona główna</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
-            {CORE_NAV.map((item) => (
+            {coreNav.map((item) => (
               <NavItem key={item.href} item={item} locked={!modules?.ordersPanel} />
             ))}
           </SidebarMenu>
         </SidebarGroup>
 
-        <SidebarGroup className="py-1">
-          <SidebarGroupLabel className="h-8 text-[13px] font-semibold text-sidebar-foreground/70">Moduły</SidebarGroupLabel>
-          <SidebarMenu className="gap-0.5">
-            {MODULE_ORDER.map((key) => (
-              <NavItem key={key} item={MODULES[key]} locked={!enabled.includes(key)} />
-            ))}
-          </SidebarMenu>
-        </SidebarGroup>
+        {moduleKeys.length > 0 && (
+          <SidebarGroup className="py-1">
+            <SidebarGroupLabel className="h-8 text-[13px] font-semibold text-sidebar-foreground/70">Moduły</SidebarGroupLabel>
+            <SidebarMenu className="gap-0.5">
+              {moduleKeys.map((key) => (
+                <NavItem key={key} item={MODULES[key]} locked={!enabled.includes(key)} />
+              ))}
+            </SidebarMenu>
+          </SidebarGroup>
+        )}
       </SidebarContent>
 
       <SidebarFooter>

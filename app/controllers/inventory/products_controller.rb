@@ -1,6 +1,8 @@
 module Inventory
   # Lista produktów katalogu (z rozwijanymi wariantami) i karta produktu.
   class ProductsController < BaseController
+    requires_section :inventory
+
     STATUS_LABELS = Product::STATUS_LABELS
     # Zapamiętany sposób wyświetlania listy (cookie, osobno dla konta). Filtrów, wyszukiwania i strony nie zapamiętujemy.
     VIEW_KEYS = %w[catalog_id warehouse_id price_group_id sort dir per].freeze

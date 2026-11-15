@@ -1,6 +1,8 @@
 module Orders
   # Lista zamówień ze wszystkich źródeł (Live, Allegro, sklepy, ręczne) i karta zamówienia.
   class OrdersController < BaseController
+    requires_section :orders
+
     # Zapamiętany sposób wyświetlania listy (cookie, osobno dla konta). Status, filtry, wyszukiwanie i strona - nie.
     VIEW_KEYS = %w[sort dir per].freeze
     # Parametry listy, które karta zamówienia przenosi dalej (strzałki, powrót): status, wyszukiwanie, filtry, sortowanie.
@@ -13,10 +15,10 @@ module Orders
     # Lista: status albo grupa z listy po lewej, wyszukiwanie, filtry z OrderSearch, sortowanie, strony.
     # Przy wejściu na listę zamówienia i stronicowanie dochodzą osobnym zapytaniem (deferred) - do tego czasu skeleton.
     def index
-      search = OrderSearch.new(account: Current.account, params:)
+      search = order_search
       remember_view(search)
       list = ->(block) { from_list? ? block : InertiaRails.defer(group: "list", &block) }
-      counts = Order.where(account: Current.account).group(:status_id).count
+      counts = visible_orders.group(:status_id).count
 
       render inertia: "core/orders/index", props: {
         orders: list.(-> { search.records.map { order_row(_1) } }),
@@ -35,11 +37,11 @@ module Orders
     # (`all=true` + parametry listy, bez `excluded_ids[]`).
     def bulk
       all = ActiveModel::Type::Boolean.new.cast(params[:all])
-      ids = all ? OrderSearch.new(account: Current.account, params:).ids - Array(params[:excluded_ids]).map(&:to_i) : Array(params[:ids]).map(&:to_i)
+      ids = all ? order_search.ids - Array(params[:excluded_ids]).map(&:to_i) : visible_orders.where(id: Array(params[:ids]).map(&:to_i)).ids
       return redirect_back_or_to(orders_path, alert: "Nie zaznaczono zamówień.") if ids.empty?
       return redirect_back_or_to(orders_path, alert: "Nieznana akcja.") unless params[:operation] == "status"
 
-      status = Status.where(account: Current.account).find_by(id: params[:status_id])
+      status = visible_statuses.find_by(id: params[:status_id])
       return redirect_back_or_to(orders_path, alert: "Nieznany status.") unless status
 
       count = Orders.change_statuses!(Current.account, ids, status, user: Current.user)
@@ -49,7 +51,7 @@ module Orders
     # Karta zamówienia. Parametry listy, z której przyszliśmy (status, wyszukiwanie, filtry, sortowanie), wyznaczają
     # poprzednie i następne zamówienie oraz adres powrotu.
     def show
-      previous_id, next_id = OrderSearch.new(account: Current.account, params:).neighbors(@order.id)
+      previous_id, next_id = order_search.neighbors(@order.id)
       query = list_query
       with_query = ->(path) { query.present? ? "#{path}?#{query}" : path }
       render inertia: "core/orders/show", props: {
@@ -74,7 +76,7 @@ module Orders
 
     # PATCH /orders/:id/status  status_id=…&note=…
     def change_status
-      status = Status.where(account: Current.account).find(params[:status_id])
+      status = visible_statuses.find(params[:status_id])
       Orders.change_status!(@order, status, user: Current.user, note: params[:note])
       redirect_back_or_to order_path(@order), notice: "Zmieniono status na „#{status.name}”."
     end
@@ -126,8 +128,10 @@ module Orders
 
     private
       def set_order
-        @order = Order.where(account: Current.account).includes(:items, :status, :status_changes).find(params[:id])
+        @order = visible_orders.includes(:items, :status, :status_changes).find(params[:id])
       end
+
+      def order_search = OrderSearch.new(account: Current.account, params:, scope: visible_orders)
 
       def status_json(status) = { id: status.id, name: status.name, color: status.color }
 
@@ -188,7 +192,7 @@ module Orders
               unit_price: money.(item.unit_price_cents), total: money.(item.total_cents),
               unitPriceInput: Inventory.format_money_input(item.unit_price_cents), catalog: item.product_id.present?,
               image: images[item.product_id]&.then { rails_representation_path(_1.variant(:thumb)) },
-              href: product && (product.parent_id ? "/inventory/variants/#{product.id}/edit" : "/inventory/products/#{product.id}/edit")
+              href: product && inventory_access? && (product.parent_id ? "/inventory/variants/#{product.id}/edit" : "/inventory/products/#{product.id}/edit")
             }
           end,
           history: order.status_changes.reverse.map do |change|
@@ -226,6 +230,8 @@ module Orders
           value: { "sort" => search.sort, "dir" => search.direction, "per" => search.per }, httponly: true, same_site: :lax
         }
       end
+
+      def inventory_access? = Current.membership.section?(:inventory)
 
       # Dopełniacz po „status …”: 1 zamówienia, 2 / 5 zamówień.
       def orders_word(count) = count == 1 ? "zamówienia" : "zamówień"

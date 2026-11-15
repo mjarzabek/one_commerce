@@ -29,8 +29,11 @@ module Orders
 
     attr_reader :query, :values, :sort, :direction, :status_id, :status_group_id
 
-    def initialize(account:, params:)
+    # `scope` - dodatkowe zawężenie zamówień (np. tylko widoczne dla osoby). Filtr konta jest nakładany zawsze,
+    # niezależnie od przekazanego scope - wyszukiwarka nigdy nie wyjdzie poza konto.
+    def initialize(account:, params:, scope: Order.all)
       @account, @params = account, params
+      @orders = scope.where(account:)
       @query = params[:q].to_s.strip
       @status_id = Status.where(account:).where(id: params[:status].to_s.to_i).pick(:id) if params[:status].present?
       @status_group_id = StatusGroup.where(account:).where(id: params[:group].to_s.to_i).pick(:id) if params[:group].present? && !@status_id
@@ -101,7 +104,7 @@ module Orders
       end
 
       def base_scope
-        scope = Order.where(account: @account)
+        scope = @orders
         scope = scope.where(status_id:) if status_id
         scope = scope.where(status_id: Status.where(status_group_id:).select(:id)) if status_group_id
         query.present? ? search(scope) : scope

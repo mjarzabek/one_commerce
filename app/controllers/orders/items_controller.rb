@@ -2,6 +2,7 @@ module Orders
   # Pozycje zamówienia na karcie zamówienia: dodawanie (z katalogu albo spoza), zmiana i usuwanie,
   # oraz wyszukiwarka produktów do okna „Dodaj produkt”.
   class ItemsController < BaseController
+    requires_section :orders
     before_action :set_order
 
     # GET /orders/:order_id/items/products?q=… (JSON) - produkty sprzedawalne z ceną w grupie cenowej zamówienia
@@ -42,7 +43,7 @@ module Orders
 
     private
       def set_order
-        @order = Order.where(account: Current.account).includes(:items).find(params[:order_id])
+        @order = visible_orders.includes(:items).find(params[:order_id])
       end
 
       # Pola formularza → atrybuty pozycji. Pusta cena przy produkcie z katalogu = cena z grupy cenowej.

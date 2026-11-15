@@ -4,6 +4,7 @@ Rails.application.routes.draw do
 
   # Trasy domen: config/routes/*.rb
   draw :panel         # logowanie, pulpit (Core)
+  draw :accounts      # ustawienia konta: osoby i uprawnienia (Core)
   draw :orders        # panel obsługi zamówień (Core, przy Live lub MultiChannel)
   draw :inventory     # sekcja „Produkty”: katalogi, magazyny, stany, ceny, zestawy (Core)
   draw :live          # [Nazwa] Live

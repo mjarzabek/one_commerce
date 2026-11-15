@@ -1,6 +1,8 @@
 module Inventory
   # Ustawienia → „Ogólne”: źródła zamówień (z którego magazynu schodzi towar i czy zamówienia rezerwują go od razu).
   class SettingsController < BaseController
+    requires_section :inventory_settings
+
     def general
       render inertia: "core/inventory/settings/general", props: {
         warehouses: Inventory.warehouses(Current.account).map { { id: _1.id, name: _1.name } },

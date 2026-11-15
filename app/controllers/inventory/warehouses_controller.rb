@@ -1,6 +1,8 @@
 module Inventory
   # Ustawienia → „Magazyny”: magazyny konta (wybierane potem w katalogach) i ścisła kontrola magazynowa.
   class WarehousesController < BaseController
+    requires_section :inventory_settings
+
     def index
       warehouses = Inventory.warehouses(Current.account).includes(:catalogs).to_a
       units = StockItem.where(warehouse: warehouses).group(:warehouse_id).sum(:on_hand)

@@ -4,6 +4,7 @@
 #   one@example.com          - pakiet ONE (wszystkie moduły)
 #   live@example.com         - tylko Live (z panelem zamówień)
 #   chat@example.com         - tylko Chat (bez panelu zamówień)
+#   magazyn@example.com      - osoba w koncie ONE: tylko lista zamówień i produkty, zamówienia „W realizacji” i „Wysłane”
 # Hasło dla wszystkich: password123
 #
 # Konta ONE i Live dostają katalog z wariantami, stany magazynowe i 40 zamówień w różnych statusach.
@@ -148,6 +149,11 @@ end
 
 [ [ one, :live ], [ live, :live ] ].each do |account, source|
   demo_orders(account, demo_inventory(account), source:)
+end
+
+unless User.exists?(email_address: "magazyn@example.com")
+  Accounts.add_member!(one, name: "Piotr Magazyn", email_address: "magazyn@example.com", password: "password123",
+    allowed_sections: %w[orders inventory], allowed_status_ids: Orders.statuses(one).where(name: [ "W realizacji", "Wysłane" ]).ids)
 end
 
 unless one.api_tokens.exists?

@@ -1,6 +1,6 @@
 import { LayersIcon, MessagesSquareIcon, PackageIcon, RadioIcon, ShirtIcon, type LucideIcon } from "lucide-react"
 
-import type { ModuleKey } from "@/types"
+import type { ModuleKey, SectionKey } from "@/types"
 
 export type ModuleInfo = {
   key: ModuleKey | "orders"
@@ -68,17 +68,17 @@ export const ORDERS_PANEL: ModuleInfo = {
 }
 
 // `items` - podpozycje rozwijane w menu; `match` zawęża, które adresy podświetlają podpozycję (domyślnie `href` i podstrony).
-export type NavLink = Pick<ModuleInfo, "name" | "href" | "icon"> & {
-  items?: { name: string; href: string; match?: (url: string) => boolean }[]
-}
+// `section` - zakładka, do której osoba musi mieć dostęp (pozycja bez podpozycji albo podpozycja).
+export type NavSubLink = { name: string; href: string; section: SectionKey; match?: (url: string) => boolean }
+export type NavLink = Pick<ModuleInfo, "name" | "href" | "icon"> & { section?: SectionKey; items?: NavSubLink[] }
 
 // Ekrany Core dostępne razem z panelem zamówień (Live lub MultiChannel).
 export const CORE_NAV: NavLink[] = [
   {
     ...ORDERS_PANEL,
     items: [
-      { name: "Lista zamówień", href: "/orders", match: (url) => !url.startsWith("/orders/settings") },
-      { name: "Ustawienia", href: "/orders/settings" },
+      { name: "Lista zamówień", href: "/orders", section: "orders", match: (url) => !url.startsWith("/orders/settings") },
+      { name: "Ustawienia", href: "/orders/settings", section: "orders_settings" },
     ],
   },
   {
@@ -86,10 +86,18 @@ export const CORE_NAV: NavLink[] = [
     href: "/inventory",
     icon: ShirtIcon,
     items: [
-      { name: "Lista produktów", href: "/inventory", match: (url) => !url.startsWith("/inventory/settings") },
-      { name: "Ustawienia", href: "/inventory/settings" },
+      { name: "Lista produktów", href: "/inventory", section: "inventory", match: (url) => !url.startsWith("/inventory/settings") },
+      { name: "Ustawienia", href: "/inventory/settings", section: "inventory_settings" },
     ],
   },
 ]
 
 export const MODULE_ORDER: ModuleKey[] = ["live", "multichannel", "chat"]
+
+// Pozycja menu z podpozycjami dostępnymi dla osoby (rodzic prowadzi do pierwszej z nich); null - brak dostępu.
+export function allowedNav(item: NavLink, sections: SectionKey[]): NavLink | null {
+  if (!item.items) return !item.section || sections.includes(item.section) ? item : null
+  const items = item.items.filter((sub) => sections.includes(sub.section))
+  if (items.length === 0) return null
+  return { ...item, href: items[0].href, items: items.length > 1 ? items : undefined }
+}
