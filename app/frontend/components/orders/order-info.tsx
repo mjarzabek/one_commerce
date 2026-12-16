@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input"
 import { plural } from "@/lib/plural"
 import { cn } from "@/lib/utils"
 
-// Sekcje paska nad produktami: status, płatność, dostawa i wartość.
+// Sekcje paska nad produktami: status, płatność i dostawa.
 // Ten sam układ co reszta panelu: tytuł i wiersze etykieta → wartość; kliknięcie w wiersz otwiera edycję sekcji.
 
 // Jak długo zamówienie jest w statusie: „przed chwilą”, „od 5 min”, „od 3 godz.”, „od 2 dni”.
@@ -96,21 +96,6 @@ export function StatusSection({
             : []),
           { label: "Złożone", value: <span className="tabular-nums">{formatDate(placedAt)}</span> },
           { label: "W statusie od", value: <span className="tabular-nums">{formatDate(since)}</span> },
-        ]}
-      />
-    </PanelSection>
-  )
-}
-
-// Wartość zamówienia z rozbiciem na produkty i dostawę.
-export function ValueSection({ subtotal, shipping, total, quantity }: { subtotal: string; shipping: string; total: string; quantity: number }) {
-  return (
-    <PanelSection title="Wartość">
-      <InfoRows
-        rows={[
-          { label: `Produkty (${quantity} szt.)`, value: <span className="tabular-nums">{subtotal}</span> },
-          { label: "Dostawa", value: <span className="tabular-nums">{shipping}</span> },
-          { label: "Razem", value: <span className="font-semibold tabular-nums">{total}</span> },
         ]}
       />
     </PanelSection>
